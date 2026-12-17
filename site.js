@@ -619,14 +619,19 @@
   });
 
   var creeperDisplay = document.getElementById("creeper-display");
+  var creeperFlashTimer = 0;
   if (creeperDisplay) creeperDisplay.addEventListener("click", function () {
     var audioCtx = getAudioContext();
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     playIntroSound("fuse");
+    if (creeperFlashTimer) window.clearTimeout(creeperFlashTimer);
     creeperDisplay.classList.remove("is-flashing");
     void creeperDisplay.offsetWidth;
     creeperDisplay.classList.add("is-flashing");
-    window.setTimeout(function () { creeperDisplay.classList.remove("is-flashing"); }, 1000);
+    creeperFlashTimer = window.setTimeout(function () {
+      creeperDisplay.classList.remove("is-flashing");
+      creeperFlashTimer = 0;
+    }, 1000);
   });
 
   var brand = document.querySelector(".brand");
