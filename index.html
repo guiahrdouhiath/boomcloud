@@ -30,6 +30,39 @@
     </header>
     <main id="app" aria-live="polite"></main>
     <footer class="footer"><span>boom.Cloud</span><span class="footer-host" id="footer-host"></span></footer>
+    <section class="creeper-display" aria-label="Вращающийся крипер на блоке TNT">
+      <button class="creeper-display__button" id="creeper-display" type="button" aria-label="Кликните, чтобы услышать шипение крипера">
+        <span class="creeper-display__tilt">
+          <span class="creeper-display__spin">
+            <span class="tnt-cube" aria-hidden="true">
+              <span class="tnt-face tnt-face--front"></span><span class="tnt-face tnt-face--back"></span>
+              <span class="tnt-face tnt-face--right"></span><span class="tnt-face tnt-face--left"></span>
+              <span class="tnt-face tnt-face--top"></span><span class="tnt-face tnt-face--bottom"></span>
+            </span>
+            <span class="creeper-model" aria-hidden="true">
+              <span class="creeper-part creeper-head">
+                <i class="voxel-face voxel-front"></i><i class="voxel-face voxel-back"></i><i class="voxel-face voxel-right"></i><i class="voxel-face voxel-left"></i><i class="voxel-face voxel-top"></i><i class="voxel-face voxel-bottom"></i>
+              </span>
+              <span class="creeper-part creeper-body">
+                <i class="voxel-face voxel-front"></i><i class="voxel-face voxel-back"></i><i class="voxel-face voxel-right"></i><i class="voxel-face voxel-left"></i><i class="voxel-face voxel-top"></i><i class="voxel-face voxel-bottom"></i>
+              </span>
+              <span class="creeper-part creeper-leg creeper-leg--fl">
+                <i class="voxel-face voxel-front"></i><i class="voxel-face voxel-back"></i><i class="voxel-face voxel-right"></i><i class="voxel-face voxel-left"></i><i class="voxel-face voxel-top"></i><i class="voxel-face voxel-bottom"></i>
+              </span>
+              <span class="creeper-part creeper-leg creeper-leg--fr">
+                <i class="voxel-face voxel-front"></i><i class="voxel-face voxel-back"></i><i class="voxel-face voxel-right"></i><i class="voxel-face voxel-left"></i><i class="voxel-face voxel-top"></i><i class="voxel-face voxel-bottom"></i>
+              </span>
+              <span class="creeper-part creeper-leg creeper-leg--bl">
+                <i class="voxel-face voxel-front"></i><i class="voxel-face voxel-back"></i><i class="voxel-face voxel-right"></i><i class="voxel-face voxel-left"></i><i class="voxel-face voxel-top"></i><i class="voxel-face voxel-bottom"></i>
+              </span>
+              <span class="creeper-part creeper-leg creeper-leg--br">
+                <i class="voxel-face voxel-front"></i><i class="voxel-face voxel-back"></i><i class="voxel-face voxel-right"></i><i class="voxel-face voxel-left"></i><i class="voxel-face voxel-top"></i><i class="voxel-face voxel-bottom"></i>
+              </span>
+            </span>
+          </span>
+        </span>
+      </button>
+    </section>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
