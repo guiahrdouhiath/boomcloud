@@ -287,7 +287,7 @@
         var image = new Image();
         image.onload = function () { resolve(image); };
         image.onerror = function () { reject(new Error("Could not load explosion_" + i + ".png")); };
-        image.src = "./assets/particles/explosion_" + i + ".png";
+        image.src = "./explosion_" + i + ".png";
       });
     });
     particleFramePromise = Promise.all(loads).then(function (images) {
