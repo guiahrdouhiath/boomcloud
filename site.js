@@ -599,7 +599,8 @@
     var button = document.getElementById("creeper-display");
     if (!button || generation !== creeperSceneCycle.generation) return;
     creeperSceneCycle.reversed = !creeperSceneCycle.reversed;
-    button.classList.toggle("is-reversed", creeperSceneCycle.reversed);
+    var spin = button.querySelector(".creeper-display__spin");
+    if (spin) spin.style.animationDirection = creeperSceneCycle.reversed ? "reverse" : "normal";
     button.classList.remove("is-exploded", "is-fusing");
     button.classList.add("is-respawning");
     loadParticleFrames().then(function () {

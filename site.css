@@ -214,9 +214,8 @@ input.field, select.field { width: 100%; padding: 0 10px; }
 @keyframes creeper-fuse-grow { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.035); } 45% { transform: scale(1.10); } 70% { transform: scale(1.045); } }
 @keyframes creeper-fuse-flash { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(5) saturate(0); } }
 .creeper-display__button.is-exploded .creeper-model { visibility: hidden; opacity: 0; }
-.creeper-display__button.is-respawning .creeper-model { visibility: visible; animation: creeper-respawn 950ms ease-out both; }
-@keyframes creeper-respawn { 0% { opacity: 0; transform: scale(.62); } 65% { opacity: .88; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
-.creeper-display__button.is-reversed .creeper-display__spin { animation-direction: reverse; }
+.creeper-display__button.is-respawning .creeper-model { visibility: visible; transform-origin: 50% 50%; animation: creeper-respawn 950ms ease-out both; }
+@keyframes creeper-respawn { 0% { opacity: 0; transform: scale3d(.2, .2, .2); } 100% { opacity: 1; transform: scale3d(1, 1, 1); } }
 .creeper-display__button:disabled { cursor: default; }
 @media (max-width: 430px) {
   .creeper-display { margin-top: -22px; }
