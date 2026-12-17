@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111411">
+  <meta name="description" content="Cloud, персональный архив ссылок и файлов.">
+  <title>boom.Cloud</title>
+  <script>try { if (localStorage.getItem("boom_intro_clean") === "1") document.documentElement.classList.add("intro-seen"); } catch (error) {}</script>
+  <link rel="stylesheet" href="./assets/site.css">
+  <script defer src="./assets/site.js"></script>
+</head>
+<body>
+  <div id="intro" class="intro">
+    <div class="intro-stage" aria-hidden="true">
+      <canvas id="intro-canvas" class="intro-canvas"></canvas>
+    </div>
+  </div>
+  <div class="site">
+    <header class="topbar">
+      <a class="brand" href="#/home" aria-label="boom.Cloud, главная страница"><span class="brand-logo-slot"><img id="site-logo" src="./logo.png" width="128" height="128" alt="" hidden></span><span class="brand-name" id="header-host">Cloud</span></a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#/home" data-route="home" data-i18n="home">Главная</a>
+        <a href="#/links" data-route="links" data-i18n="links">Мои ссылки</a>
+        <a href="#/files" data-route="files" data-i18n="files">Файлы</a>
+      </nav>
+      <div class="language" aria-label="Language">
+        <button type="button" data-language="ru" aria-pressed="true">RU</button><span class="language-separator">/</span><button type="button" data-language="en" aria-pressed="false">EN</button>
+      </div>
+    </header>
+    <main id="app" aria-live="polite"></main>
+    <footer class="footer"><span>boom.Cloud</span><span class="footer-host" id="footer-host"></span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

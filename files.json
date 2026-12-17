@@ -1,0 +1,16 @@
+[
+  {
+    "name": "demo-note.txt",
+    "extension": ".txt",
+    "sizeBytes": 149,
+    "sizeFormatted": "149 Б",
+    "path": "./files/demo-note.txt"
+  },
+  {
+    "name": "sample-data.json",
+    "extension": ".json",
+    "sizeBytes": 123,
+    "sizeFormatted": "123 Б",
+    "path": "./files/sample-data.json"
+  }
+]
