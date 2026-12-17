@@ -93,8 +93,26 @@
   var activeIntroSources = [];
   var introTimers = [];
   var introRaf = 0;
-  var creeperSceneCycle = { active: false, generation: 0, timers: [], raf: 0, reversed: false };
+  var currentYaw = 0;
+  var spinDirection = 1;
+  var angularSpeed = 360 / 14000;
+  var yawLastTimestamp = null;
+  var creeperSpinElement = document.querySelector(".creeper-display__spin");
+  var creeperSceneCycle = { active: false, generation: 0, timers: [], raf: 0 };
   var host = window.location.hostname || window.location.host || window.location.origin || "boom.creepers.cloud";
+
+  function animateCreeperYaw(timestamp) {
+    if (yawLastTimestamp !== null) {
+      var deltaTime = timestamp - yawLastTimestamp;
+      currentYaw += deltaTime * angularSpeed * spinDirection;
+    }
+    yawLastTimestamp = timestamp;
+    if (creeperSpinElement) {
+      creeperSpinElement.style.animation = "none";
+      creeperSpinElement.style.transform = "rotateY(" + currentYaw + "deg)";
+    }
+    window.requestAnimationFrame(animateCreeperYaw);
+  }
 
   function readLanguage() {
     try {
@@ -598,9 +616,7 @@
   function beginCreeperRespawn(generation) {
     var button = document.getElementById("creeper-display");
     if (!button || generation !== creeperSceneCycle.generation) return;
-    creeperSceneCycle.reversed = !creeperSceneCycle.reversed;
-    var spin = button.querySelector(".creeper-display__spin");
-    if (spin) spin.style.animationDirection = creeperSceneCycle.reversed ? "reverse" : "normal";
+    spinDirection *= -1;
     button.classList.remove("is-exploded", "is-fusing");
     button.classList.add("is-respawning");
     loadParticleFrames().then(function () {
@@ -783,6 +799,7 @@
   loadFiles();
   showIntro();
   loadParticleFrames().catch(function () {});
+  window.requestAnimationFrame(animateCreeperYaw);
   window.addEventListener("hashchange", function () {
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
