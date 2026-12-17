@@ -346,7 +346,7 @@
       var name = esc(file.name);
       var fileExtension = esc(file.extension || extension(file.name));
       var size = esc(formatSize(file));
-      var path = esc(file.path || "./files/" + encodeURIComponent(file.name));
+      var path = esc(file.path || "./" + encodeURIComponent(file.name));
       return '<article class="file-row"><span class="file-main"><span class="file-name" title="' + name + '">' + name + '</span><span class="file-type">' + fileExtension.replace('.', '').toUpperCase() + '</span></span><span class="file-size">' + size + '</span><a class="button quiet file-action" href="' + path + '" download="' + name + '"><span class="download-icon">↓</span>' + text("download") + '</a></article>';
     }).join("");
   }
@@ -412,14 +412,14 @@
     "extension": ".txt",
     "sizeBytes": 149,
     "sizeFormatted": "149 Б",
-    "path": "./files/demo-note.txt"
+    "path": "./demo-note.txt"
   },
   {
     "name": "sample-data.json",
     "extension": ".json",
     "sizeBytes": 123,
     "sizeFormatted": "123 Б",
-    "path": "./files/sample-data.json"
+    "path": "./sample-data.json"
   }
 ];
     render();
@@ -614,8 +614,19 @@
   document.addEventListener("click", function (event) {
     var intro = document.getElementById("intro");
     var target = event.target && event.target.closest ? event.target.closest("a, button, select, input") : null;
-    if (!target || (intro && !intro.hidden && intro.contains(target))) return;
+    if (!target || target.id === "creeper-display" || (intro && !intro.hidden && intro.contains(target))) return;
     playClick();
+  });
+
+  var creeperDisplay = document.getElementById("creeper-display");
+  if (creeperDisplay) creeperDisplay.addEventListener("click", function () {
+    var audioCtx = getAudioContext();
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    playIntroSound("fuse");
+    creeperDisplay.classList.remove("is-flashing");
+    void creeperDisplay.offsetWidth;
+    creeperDisplay.classList.add("is-flashing");
+    window.setTimeout(function () { creeperDisplay.classList.remove("is-flashing"); }, 1000);
   });
 
   var brand = document.querySelector(".brand");
