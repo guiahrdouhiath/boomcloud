@@ -93,6 +93,7 @@
   var activeIntroSources = [];
   var introTimers = [];
   var introRaf = 0;
+  var creeperSceneCycle = { active: false, generation: 0, timers: [], raf: 0, reversed: false };
   var host = window.location.hostname || window.location.host || window.location.origin || "boom.creepers.cloud";
 
   function readLanguage() {
@@ -498,6 +499,146 @@
     });
   }
 
+  function prepareCreeperSceneCanvas() {
+    var canvas = document.getElementById("creeper-explosion-canvas");
+    if (!canvas) return null;
+    var width = canvas.clientWidth;
+    var height = canvas.clientHeight;
+    if (!width || !height) return null;
+    var ratio = window.devicePixelRatio || 1;
+    var pixelWidth = Math.max(1, Math.round(width * ratio));
+    var pixelHeight = Math.max(1, Math.round(height * ratio));
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    var context = canvas.getContext("2d");
+    if (!context) return null;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.imageSmoothingEnabled = false;
+    return { canvas: canvas, context: context, width: width, height: height };
+  }
+
+  function drawCreeperSceneEffect(mode, progress) {
+    var prepared = prepareCreeperSceneCanvas();
+    if (!prepared || particleFrames.length !== 16) return;
+    var ctx = prepared.context;
+    var width = prepared.width;
+    var height = prepared.height;
+    ctx.clearRect(0, 0, width, height);
+    ctx.imageSmoothingEnabled = false;
+    var centerX = width / 2;
+    var centerY = height * 0.55;
+    var spread = mode === "burst" ? 12 + progress * 66 : 8 + progress * 34;
+    var size = mode === "burst" ? 64 * (1 - progress * 0.34) : 42 + progress * 12;
+    var puffIndices = mode === "burst" ? particleFrames.map(function (unused, i) { return i; }) : [8, 9, 10, 11, 12, 13, 14, 15];
+    puffIndices.forEach(function (frameIndex, index) {
+      var position = particleLayout[index * (mode === "burst" ? 1 : 2)];
+      if (!position) return;
+      var sprite = particleFrames[frameIndex];
+      var x = centerX + position.x * spread - size / 2;
+      var y = centerY + position.y * spread * 0.7 - size / 2;
+      ctx.globalAlpha = mode === "burst" ? 1 - progress * 0.62 : 0.88 * (1 - progress * 0.78);
+      ctx.drawImage(sprite, Math.round(x), Math.round(y), Math.round(size), Math.round(size));
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function clearCreeperSceneCycle(generation) {
+    if (generation !== creeperSceneCycle.generation) return;
+    creeperSceneCycle.timers.forEach(function (timer) { window.clearTimeout(timer); });
+    creeperSceneCycle.timers = [];
+    if (creeperSceneCycle.raf) window.cancelAnimationFrame(creeperSceneCycle.raf);
+    creeperSceneCycle.raf = 0;
+  }
+
+  function creeperSceneTimeout(generation, callback, delay) {
+    var timer = window.setTimeout(function () {
+      creeperSceneCycle.timers = creeperSceneCycle.timers.filter(function (item) { return item !== timer; });
+      if (creeperSceneCycle.active && generation === creeperSceneCycle.generation) callback();
+    }, delay);
+    creeperSceneCycle.timers.push(timer);
+    return timer;
+  }
+
+  function animateCreeperSceneEffect(generation, mode, duration) {
+    var canvas = document.getElementById("creeper-explosion-canvas");
+    if (!canvas || generation !== creeperSceneCycle.generation) return;
+    canvas.classList.add("is-active");
+    var startedAt = performance.now();
+    function animate(now) {
+      if (!creeperSceneCycle.active || generation !== creeperSceneCycle.generation) return;
+      var progress = Math.min(1, (now - startedAt) / duration);
+      drawCreeperSceneEffect(mode, progress);
+      if (progress < 1) {
+        creeperSceneCycle.raf = window.requestAnimationFrame(animate);
+      } else {
+        creeperSceneCycle.raf = 0;
+        var prepared = prepareCreeperSceneCanvas();
+        if (prepared) prepared.context.clearRect(0, 0, prepared.width, prepared.height);
+        canvas.classList.remove("is-active");
+      }
+    }
+    creeperSceneCycle.raf = window.requestAnimationFrame(animate);
+  }
+
+  function finishCreeperSceneCycle(generation) {
+    if (generation !== creeperSceneCycle.generation) return;
+    clearCreeperSceneCycle(generation);
+    var button = document.getElementById("creeper-display");
+    var canvas = document.getElementById("creeper-explosion-canvas");
+    if (button) {
+      button.classList.remove("is-fusing", "is-exploded", "is-respawning");
+      button.disabled = false;
+    }
+    if (canvas) canvas.classList.remove("is-active");
+    creeperSceneCycle.active = false;
+  }
+
+  function beginCreeperRespawn(generation) {
+    var button = document.getElementById("creeper-display");
+    if (!button || generation !== creeperSceneCycle.generation) return;
+    creeperSceneCycle.reversed = !creeperSceneCycle.reversed;
+    button.classList.toggle("is-reversed", creeperSceneCycle.reversed);
+    button.classList.remove("is-exploded", "is-fusing");
+    button.classList.add("is-respawning");
+    loadParticleFrames().then(function () {
+      if (creeperSceneCycle.active && generation === creeperSceneCycle.generation) {
+        animateCreeperSceneEffect(generation, "smoke", 850);
+      }
+    }).catch(function () {});
+    creeperSceneTimeout(generation, function () { finishCreeperSceneCycle(generation); }, 950);
+  }
+
+  function beginCreeperExplosion(generation) {
+    var button = document.getElementById("creeper-display");
+    if (!button || generation !== creeperSceneCycle.generation) return;
+    stopIntroSounds("fuse");
+    playIntroSound("explode");
+    button.classList.remove("is-fusing");
+    button.classList.add("is-exploded");
+    loadParticleFrames().then(function () {
+      if (creeperSceneCycle.active && generation === creeperSceneCycle.generation) {
+        animateCreeperSceneEffect(generation, "burst", 700);
+      }
+    }).catch(function () {});
+    creeperSceneTimeout(generation, function () { beginCreeperRespawn(generation); }, 3000);
+  }
+
+  function startCreeperSceneCycle() {
+    var button = document.getElementById("creeper-display");
+    if (!button || creeperSceneCycle.active) return;
+    creeperSceneCycle.active = true;
+    creeperSceneCycle.generation += 1;
+    var generation = creeperSceneCycle.generation;
+    button.disabled = true;
+    button.classList.remove("is-exploded", "is-respawning");
+    button.classList.add("is-fusing");
+    playIntroSound("fuse");
+    loadParticleFrames().catch(function () {});
+    creeperSceneTimeout(generation, function () { beginCreeperExplosion(generation); }, 1500);
+  }
+
   function clearIntroTimers() {
     introTimers.forEach(function (timer) { window.clearTimeout(timer); });
     introTimers = [];
@@ -619,19 +760,14 @@
   });
 
   var creeperDisplay = document.getElementById("creeper-display");
-  var creeperFlashTimer = 0;
   if (creeperDisplay) creeperDisplay.addEventListener("click", function () {
+    if (creeperSceneCycle.active) return;
     var audioCtx = getAudioContext();
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    playIntroSound("fuse");
-    if (creeperFlashTimer) window.clearTimeout(creeperFlashTimer);
-    creeperDisplay.classList.remove("is-flashing");
-    void creeperDisplay.offsetWidth;
-    creeperDisplay.classList.add("is-flashing");
-    creeperFlashTimer = window.setTimeout(function () {
-      creeperDisplay.classList.remove("is-flashing");
-      creeperFlashTimer = 0;
-    }, 1000);
+    if (audioCtx && audioCtx.state === "suspended") {
+      var resumePromise = audioCtx.resume();
+      if (resumePromise && resumePromise.catch) resumePromise.catch(function () {});
+    }
+    startCreeperSceneCycle();
   });
 
   var brand = document.querySelector(".brand");
@@ -645,6 +781,7 @@
   render();
   loadFiles();
   showIntro();
+  loadParticleFrames().catch(function () {});
   window.addEventListener("hashchange", function () {
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
