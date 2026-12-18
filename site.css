@@ -162,12 +162,12 @@ input.field, select.field { width: 100%; padding: 0 10px; }
 .tnt-cube { position: absolute; left: 50%; top: 187px; width: 96px; height: 96px; transform: translate(-50%, -50%); transform-style: preserve-3d; }
 .tnt-cube::after { content: ""; position: absolute; left: 50%; top: 50%; width: 54px; height: 42px; border-radius: 50%; background: rgba(0, 0, 0, .38); filter: blur(4px); transform: translate(-50%, -50%) rotateX(90deg) translateZ(49px); pointer-events: none; }
 .tnt-face { position: absolute; display: block; width: 96px; height: 96px; image-rendering: pixelated; backface-visibility: hidden; background-repeat: no-repeat; background-size: 96px 96px; }
-.tnt-face--front { transform: translateZ(48px); background-image: url('./tnt_side.png'); }
-.tnt-face--back { transform: rotateY(180deg) translateZ(48px); background-image: url('./tnt_side.png'); }
-.tnt-face--right { transform: rotateY(90deg) translateZ(48px); background-image: url('./tnt_side.png'); }
-.tnt-face--left { transform: rotateY(-90deg) translateZ(48px); background-image: url('./tnt_side.png'); }
-.tnt-face--top { transform: rotateX(90deg) translateZ(48px); background-image: url('./tnt_top.png'); }
-.tnt-face--bottom { transform: rotateX(-90deg) translateZ(48px); background-image: url('./tnt_bottom.png'); }
+.tnt-face--front { transform: translateZ(48px); background-image: url('/tnt_side.png'); }
+.tnt-face--back { transform: rotateY(180deg) translateZ(48px); background-image: url('/tnt_side.png'); }
+.tnt-face--right { transform: rotateY(90deg) translateZ(48px); background-image: url('/tnt_side.png'); }
+.tnt-face--left { transform: rotateY(-90deg) translateZ(48px); background-image: url('/tnt_side.png'); }
+.tnt-face--top { transform: rotateX(90deg) translateZ(48px); background-image: url('/tnt_top.png'); }
+.tnt-face--bottom { transform: rotateX(-90deg) translateZ(48px); background-image: url('/tnt_bottom.png'); }
 .creeper-model { position: absolute; inset: 0; transform-style: preserve-3d; }
 .creeper-part { --w: 48px; --h: 48px; --d: 48px; position: absolute; left: 50%; top: 187px; width: var(--w); height: var(--h); transform-style: preserve-3d; }
 .creeper-head { --w: 48px; --h: 48px; --d: 48px; transform: translate3d(-50%, -50%, 0) translateY(-180px); }
@@ -177,7 +177,7 @@ input.field, select.field { width: 100%; padding: 0 10px; }
 .creeper-leg--fr { transform: translate3d(-50%, -50%, 0) translate(12px, -66px) translateZ(24px); }
 .creeper-leg--bl { transform: translate3d(-50%, -50%, 0) translate(-12px, -66px) translateZ(-24px); }
 .creeper-leg--br { transform: translate3d(-50%, -50%, 0) translate(12px, -66px) translateZ(-24px); }
-.voxel-face { position: absolute; display: block; box-sizing: border-box; image-rendering: pixelated; backface-visibility: hidden; background-image: url('./creeper.png'); background-repeat: no-repeat; background-size: 384px 192px; }
+.voxel-face { position: absolute; display: block; box-sizing: border-box; image-rendering: pixelated; backface-visibility: hidden; background-image: url('/creeper.png'); background-repeat: no-repeat; background-size: 384px 192px; }
 .voxel-front, .voxel-back { left: 50%; top: 50%; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); margin-top: calc(var(--h) / -2); }
 .voxel-front { transform: translateZ(calc(var(--d) / 2)); }
 .voxel-back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }

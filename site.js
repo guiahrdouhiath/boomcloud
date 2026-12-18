@@ -139,9 +139,31 @@
     return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#039;");
   }
 
+  function cleanPathname(pathname) {
+    return pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+  }
+
   function route() {
-    var value = window.location.hash.replace(/^#\/?/, "").split("?")[0];
+    var pathname = cleanPathname(window.location.pathname);
+    var value = pathname === "/" ? "home" : pathname.slice(1);
     return routes[value] ? value : "home";
+  }
+
+  function pathForRoute(name) {
+    return name === "home" ? "/" : "/" + name;
+  }
+
+  function navigateToPath(path, replace) {
+    var url = new URL(path, window.location.origin);
+    var pathname = cleanPathname(url.pathname);
+    var value = pathname === "/" ? "home" : pathname.slice(1);
+    if (url.origin !== window.location.origin || !routes[value]) return false;
+    if (replace) window.history.replaceState(null, "", pathForRoute(value));
+    else window.history.pushState(null, "", pathForRoute(value));
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (route() === "files" && !state.files) loadFiles();
+    return true;
   }
 
   function extension(name) {
@@ -306,7 +328,7 @@
         var image = new Image();
         image.onload = function () { resolve(image); };
         image.onerror = function () { reject(new Error("Could not load explosion_" + i + ".png")); };
-        image.src = "./explosion_" + i + ".png";
+        image.src = "/explosion_" + i + ".png";
       });
     });
     particleFramePromise = Promise.all(loads).then(function (images) {
@@ -326,7 +348,7 @@
     var fileCount = state.files ? state.files.length : 0;
     var fileCountLabel = state.language === "en" ? (fileCount === 1 ? "file" : "files") : (fileCount === 1 ? "файл" : "файла");
     var stats = '<div class="summary-row"><span>2 ' + (state.language === "en" ? "sections" : "раздела") + '</span><span class="summary-separator">·</span><span>' + fileCount + ' ' + fileCountLabel + '</span></div>';
-    return '<section class="view home-grid"><div><h1>' + text("siteTitle") + '</h1></div><aside class="archive-summary">' + stats + '</aside></section><section class="view section"><div class="section-head"><h2>' + text("sections") + '</h2></div><div class="link-list"><a class="link-row" href="#/links"><span class="link-info"><h3>' + text("myLinks") + '</h3><p>' + text("profileList") + '</p></span><span class="arrow">›</span></a><a class="link-row" href="#/files"><span class="link-info"><h3>' + text("filesTitle") + '</h3></span><span class="arrow">›</span></a><a class="link-row smp-row" href="https://naxyu.creepers.lol" target="_blank" rel="noreferrer noopener"><span class="link-info"><h3>' + text("smpTitle") + '</h3><span class="smp-address">naxyu.creepers.lol</span></span><span class="arrow">↗</span></a></div></section>'; 
+    return '<section class="view home-grid"><div><h1>' + text("siteTitle") + '</h1></div><aside class="archive-summary">' + stats + '</aside></section><section class="view section"><div class="section-head"><h2>' + text("sections") + '</h2></div><div class="link-list"><a class="link-row" href="/links"><span class="link-info"><h3>' + text("myLinks") + '</h3><p>' + text("profileList") + '</p></span><span class="arrow">›</span></a><a class="link-row" href="/files"><span class="link-info"><h3>' + text("filesTitle") + '</h3></span><span class="arrow">›</span></a><a class="link-row smp-row" href="https://naxyu.creepers.lol" target="_blank" rel="noreferrer noopener"><span class="link-info"><h3>' + text("smpTitle") + '</h3><span class="smp-address">naxyu.creepers.lol</span></span><span class="arrow">↗</span></a></div></section>';
   }
 
   function serviceIcon(profile) {
@@ -365,7 +387,7 @@
       var name = esc(file.name);
       var fileExtension = esc(file.extension || extension(file.name));
       var size = esc(formatSize(file));
-      var path = esc(file.path || "./" + encodeURIComponent(file.name));
+      var path = esc(file.path || "/" + encodeURIComponent(file.name));
       return '<article class="file-row"><span class="file-main"><span class="file-name" title="' + name + '">' + name + '</span><span class="file-type">' + fileExtension.replace('.', '').toUpperCase() + '</span></span><span class="file-size">' + size + '</span><a class="button quiet file-action" href="' + path + '" download="' + name + '"><span class="download-icon">↓</span>' + text("download") + '</a></article>';
     }).join("");
   }
@@ -431,14 +453,14 @@
     "extension": ".txt",
     "sizeBytes": 149,
     "sizeFormatted": "149 Б",
-    "path": "./demo-note.txt"
+    "path": "/demo-note.txt"
   },
   {
     "name": "sample-data.json",
     "extension": ".json",
     "sizeBytes": 123,
     "sizeFormatted": "123 Б",
-    "path": "./sample-data.json"
+    "path": "/sample-data.json"
   }
 ];
     render();
@@ -745,7 +767,7 @@
       } catch (error) {}
     }
     try { window.localStorage.removeItem("boom_intro_clean"); } catch (error) {}
-    window.location.hash = "#/home";
+    navigateToPath("/", false);
     startIntroSequence();
   }
 
@@ -774,6 +796,18 @@
     var target = event.target && event.target.closest ? event.target.closest("a, button, select, input") : null;
     if (!target || target.id === "creeper-display" || (intro && !intro.hidden && intro.contains(target))) return;
     playClick();
+    if (target.tagName === "A" && target.hasAttribute("data-route")) {
+      var routeName = target.getAttribute("data-route");
+      if (routes[routeName]) {
+        event.preventDefault();
+        navigateToPath(pathForRoute(routeName), false);
+      }
+      return;
+    }
+    if (target.tagName === "A" && target.classList.contains("link-row")) {
+      var internalPath = target.getAttribute("href");
+      if (internalPath && internalPath.charAt(0) === "/" && navigateToPath(internalPath, false)) event.preventDefault();
+    }
   });
 
   var creeperDisplay = document.getElementById("creeper-display");
@@ -790,6 +824,7 @@
   var brand = document.querySelector(".brand");
   if (brand) brand.addEventListener("click", function (event) {
     event.preventDefault();
+    navigateToPath("/", false);
     replayIntroFromLogo();
   });
 
@@ -800,7 +835,7 @@
   showIntro();
   loadParticleFrames().catch(function () {});
   window.requestAnimationFrame(animateCreeperYaw);
-  window.addEventListener("hashchange", function () {
+  window.addEventListener("popstate", function () {
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (route() === "files" && !state.files) loadFiles();
