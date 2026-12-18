@@ -1,12 +1,13 @@
 (function () {
   "use strict";
 
+  var NETHERNET_STATUS_URL = "";
   var profiles = [
     { id: "discord", title: "Discord", description: { ru: "Discord", en: "Discord" }, handle: "человек", handleLabel: { ru: "человек", en: "человек" }, href: "https://discord.com/users/1546478963428425839" },
     { id: "github", title: "GitHub", description: { ru: "GitHub", en: "GitHub" }, handle: "al_cull", handleLabel: { ru: "al_cull", en: "al_cull" }, href: "https://github.com/guiahrdouhiath" },
     { id: "xbox", title: "Xbox", description: { ru: "Xbox", en: "Xbox" }, handle: "AweninKing", handleLabel: { ru: "AweninKing", en: "AweninKing" }, href: "https://www.xbox.com/play/user/AweninKing" }
   ];
-  var routes = { home: true, links: true, files: true };
+  var routes = { home: true, links: true, files: true, about: true };
   var copy = {
     ru: {
       siteTitle: "boom.Cloud",
@@ -41,7 +42,9 @@
       filesCount: "файлов",
       home: "Главная",
       links: "Мои ссылки",
-      files: "Файлы"
+      files: "Файлы",
+      about: "Обо мне",
+      nicknameLabel: "Ник", serverLabel: "Сервер", statusLabel: "Статус", online: "Онлайн", offline: "Оффлайн"
     },
     en: {
       siteTitle: "boom.Cloud",
@@ -76,7 +79,9 @@
       filesCount: "files",
       home: "Home",
       links: "My links",
-      files: "Files"
+      files: "Files",
+      about: "About",
+      nicknameLabel: "Nickname", serverLabel: "Server", statusLabel: "Status", online: "Online", offline: "Offline"
     }
   };
 
@@ -98,7 +103,9 @@
   var angularSpeed = 360 / 14000;
   var yawLastTimestamp = null;
   var creeperSpinElement = document.querySelector(".creeper-display__spin");
-  var creeperSceneCycle = { active: false, generation: 0, timers: [], raf: 0 };
+  var creeperSceneCycle = { active: false, generation: 0, timers: [], raf: 0, phase: "idle", tntThrown: false };
+  var tntThrow = { active: false, held: false, overlay: null, raf: 0, lastX: 0, lastY: 0, vx: 0, vy: 0, heldAt: 0, damaged: [] };
+  var aboutStatus = null;
   var host = window.location.hostname || window.location.host || window.location.origin || "boom.creepers.cloud";
 
   function animateCreeperYaw(timestamp) {
@@ -347,8 +354,28 @@
   function homeView() {
     var fileCount = state.files ? state.files.length : 0;
     var fileCountLabel = state.language === "en" ? (fileCount === 1 ? "file" : "files") : (fileCount === 1 ? "файл" : "файла");
-    var stats = '<div class="summary-row"><span>2 ' + (state.language === "en" ? "sections" : "раздела") + '</span><span class="summary-separator">·</span><span>' + fileCount + ' ' + fileCountLabel + '</span></div>';
-    return '<section class="view home-grid"><div><h1>' + text("siteTitle") + '</h1></div><aside class="archive-summary">' + stats + '</aside></section><section class="view section"><div class="section-head"><h2>' + text("sections") + '</h2></div><div class="link-list"><a class="link-row" href="/links"><span class="link-info"><h3>' + text("myLinks") + '</h3><p>' + text("profileList") + '</p></span><span class="arrow">›</span></a><a class="link-row" href="/files"><span class="link-info"><h3>' + text("filesTitle") + '</h3></span><span class="arrow">›</span></a><a class="link-row smp-row" href="https://naxyu.creepers.lol" target="_blank" rel="noreferrer noopener"><span class="link-info"><h3>' + text("smpTitle") + '</h3><span class="smp-address">naxyu.creepers.lol</span></span><span class="arrow">↗</span></a></div></section>';
+    var stats = '<div class="summary-row"><span>3 ' + (state.language === "en" ? "sections" : "раздела") + '</span><span class="summary-separator">·</span><span>' + fileCount + ' ' + fileCountLabel + '</span></div>';
+    return '<section class="view home-grid"><div><h1>' + text("siteTitle") + '</h1></div><aside class="archive-summary">' + stats + '</aside></section><section class="view section"><div class="section-head"><h2>' + text("sections") + '</h2></div><div class="link-list"><a class="link-row" href="/links"><span class="link-info"><h3>' + text("myLinks") + '</h3><p>' + text("profileList") + '</p></span><span class="arrow">›</span></a><a class="link-row" href="/files"><span class="link-info"><h3>' + text("filesTitle") + '</h3></span><span class="arrow">›</span></a><a class="link-row" href="/about"><span class="link-info"><h3>' + text("about") + '</h3></span><span class="arrow">›</span></a><a class="link-row smp-row" href="https://naxyu.creepers.lol" target="_blank" rel="noreferrer noopener"><span class="link-info"><h3>' + text("smpTitle") + '</h3><span class="smp-address">naxyu.creepers.lol</span></span><span class="arrow">↗</span></a></div></section>';
+  }
+
+  function aboutView() {
+    var statusText = aboutStatus === true ? text("online") : aboutStatus === false ? text("offline") : "—";
+    var rows = [[text("nicknameLabel"), "itz_leetME"], [text("serverLabel"), "naxyu.creepers.lol"], [text("statusLabel"), statusText]];
+    return '<section class="view page-title"><h1>' + text("about") + '</h1></section><section class="view section"><div class="link-list service-list about-list">' + rows.map(function (row) { return '<article class="link-row about-row"><span class="link-info"><h3>' + esc(row[0]) + '</h3><span class="link-id">' + esc(row[1]) + '</span></span></article>'; }).join("") + '</div></section>';
+  }
+
+  function loadAboutStatus() {
+    aboutStatus = null;
+    if (!NETHERNET_STATUS_URL) return;
+    fetch(NETHERNET_STATUS_URL, { headers: { "Accept": "application/json" }, cache: "no-store" }).then(function (response) {
+      if (!response.ok) throw new Error("Status endpoint unavailable");
+      return response.json();
+    }).then(function (data) {
+      var names = Array.isArray(data.players) ? data.players.map(function (player) { return typeof player === "string" ? player : player && typeof player.name === "string" ? player.name : null; }).filter(Boolean) : null;
+      if (data.targetPlayer !== "itz_leetME" || typeof data.online !== "boolean" || !names) return;
+      aboutStatus = names.indexOf("itz_leetME") !== -1 ? true : data.online === false ? false : null;
+      if (route() === "about") render();
+    }).catch(function () { aboutStatus = null; });
   }
 
   function serviceIcon(profile) {
@@ -401,7 +428,7 @@
 
   function render() {
     var current = route();
-    app.innerHTML = current === "links" ? linksView() : current === "files" ? filesView() : homeView();
+    app.innerHTML = current === "links" ? linksView() : current === "files" ? filesView() : current === "about" ? aboutView() : homeView();
     updateNavigation(current);
     updateLanguageControls();
     bindHandlers(current);
@@ -633,12 +660,18 @@
     }
     if (canvas) canvas.classList.remove("is-active");
     creeperSceneCycle.active = false;
+    creeperSceneCycle.phase = "idle";
+    creeperSceneCycle.tntThrown = false;
+    restoreBlastDamaged();
+    removeThrownTnt();
   }
 
   function beginCreeperRespawn(generation) {
     var button = document.getElementById("creeper-display");
     if (!button || generation !== creeperSceneCycle.generation) return;
     spinDirection *= -1;
+    installTntBlock();
+    button.disabled = true;
     button.classList.remove("is-exploded", "is-fusing");
     button.classList.add("is-respawning");
     loadParticleFrames().then(function () {
@@ -646,7 +679,8 @@
         animateCreeperSceneEffect(generation, "smoke", 850);
       }
     }).catch(function () {});
-    creeperSceneTimeout(generation, function () { finishCreeperSceneCycle(generation); }, 950);
+    creeperSceneTimeout(generation, function () { restoreBlastDamaged(); }, 300);
+    creeperSceneTimeout(generation, function () { finishCreeperSceneCycle(generation); }, 1250);
   }
 
   function beginCreeperExplosion(generation) {
@@ -656,6 +690,8 @@
     playIntroSound("explode");
     button.classList.remove("is-fusing");
     button.classList.add("is-exploded");
+    creeperSceneCycle.phase = "gap";
+    button.disabled = false;
     loadParticleFrames().then(function () {
       if (creeperSceneCycle.active && generation === creeperSceneCycle.generation) {
         animateCreeperSceneEffect(generation, "burst", 700);
@@ -668,6 +704,8 @@
     var button = document.getElementById("creeper-display");
     if (!button || creeperSceneCycle.active) return;
     creeperSceneCycle.active = true;
+    creeperSceneCycle.phase = "fuse";
+    creeperSceneCycle.tntThrown = false;
     creeperSceneCycle.generation += 1;
     var generation = creeperSceneCycle.generation;
     button.disabled = true;
@@ -717,6 +755,210 @@
       if (runId === introRunId) finishIntro();
     }, 2100));
   }
+
+  function buildThrownTnt() {
+    var overlay = document.createElement("div");
+    overlay.className = "tnt-throw-overlay";
+    ["front", "back", "right", "left", "top", "bottom"].forEach(function (face) {
+      var node = document.createElement("span");
+      node.className = "tnt-face tnt-face--" + face;
+      overlay.appendChild(node);
+    });
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  function playBlockPlaceSound() {
+    var ctx = getAudioContext();
+    if (!ctx) return;
+    resumeAudioContext(ctx);
+    try {
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      var filter = ctx.createBiquadFilter();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(82, now + 0.085);
+      filter.type = "lowpass";
+      filter.frequency.value = 520;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.20, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.125);
+    } catch (error) {}
+  }
+
+  function installTntBlock() {
+    removeThrownTnt();
+    var cube = document.querySelector(".tnt-cube");
+    if (!cube) return;
+    cube.classList.remove("tnt-hidden");
+    cube.classList.remove("tnt-installing");
+    void cube.offsetWidth;
+    cube.classList.add("tnt-installing");
+    playBlockPlaceSound();
+    window.setTimeout(function () { cube.classList.remove("tnt-installing"); }, 260);
+  }
+
+  function removeThrownTnt() {
+    if (tntThrow.raf) cancelAnimationFrame(tntThrow.raf);
+    tntThrow.raf = 0;
+    tntThrow.active = false;
+    tntThrow.held = false;
+    if (tntThrow.overlay) tntThrow.overlay.remove();
+    tntThrow.overlay = null;
+    var cube = document.querySelector(".tnt-cube");
+    if (cube) cube.classList.remove("tnt-hidden");
+  }
+
+  function restoreBlastDamaged() {
+    tntThrow.damaged.forEach(function (element) { element.classList.remove("blast-damaged"); });
+    tntThrow.damaged = [];
+  }
+
+  function hideBlastDamaged(x, y) {
+    restoreBlastDamaged();
+    var radius = 145;
+    document.querySelectorAll(".nav a, .link-row, .button, .copy-icon, .language button").forEach(function (element) {
+      if (element.closest(".creeper-display") || element.closest(".tnt-throw-overlay")) return;
+      var rect = element.getBoundingClientRect();
+      var dx = rect.left + rect.width / 2 - x;
+      var dy = rect.top + rect.height / 2 - y;
+      if (Math.sqrt(dx * dx + dy * dy) <= radius) {
+        element.classList.add("blast-damaged");
+        tntThrow.damaged.push(element);
+      }
+    });
+  }
+
+  function animateThrownExplosionAt(centerX, centerY) {
+    if (particleFrames.length !== 16) return;
+    var canvas = document.createElement("canvas");
+    canvas.className = "tnt-blast-canvas";
+    canvas.width = 220;
+    canvas.height = 220;
+    canvas.style.left = Math.round(centerX - 110) + "px";
+    canvas.style.top = Math.round(centerY - 110) + "px";
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext("2d");
+    if (!ctx) { canvas.remove(); return; }
+    ctx.imageSmoothingEnabled = false;
+    var started = performance.now();
+    function frame(now) {
+      var progress = Math.min(1, (now - started) / 700);
+      ctx.clearRect(0, 0, 220, 220);
+      ctx.imageSmoothingEnabled = false;
+      var spread = 12 + progress * 72;
+      particleLayout.forEach(function (position, index) {
+        var size = Math.round(58 * (1 - progress * 0.3));
+        var x = Math.round(110 + position.x * spread - size / 2);
+        var y = Math.round(110 + position.y * spread - size / 2);
+        ctx.globalAlpha = 1 - progress * 0.55;
+        ctx.drawImage(particleFrames[index], x, y, size, size);
+      });
+      ctx.globalAlpha = 1;
+      if (progress < 1) requestAnimationFrame(frame);
+      else canvas.remove();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function explodeThrownTnt() {
+    if (!tntThrow.overlay) return;
+    var rect = tntThrow.overlay.getBoundingClientRect();
+    var centerX = rect.left + rect.width / 2;
+    var centerY = rect.top + rect.height / 2;
+    tntThrow.overlay.remove();
+    tntThrow.overlay = null;
+    tntThrow.active = false;
+    var cube = document.querySelector(".tnt-cube");
+    if (cube) cube.classList.add("tnt-hidden");
+    playIntroSound("explode");
+    hideBlastDamaged(centerX, centerY);
+    var generation = creeperSceneCycle.generation;
+    animateThrownExplosionAt(centerX, centerY);
+    creeperSceneCycle.timers.forEach(function (timer) { clearTimeout(timer); });
+    creeperSceneCycle.timers = [];
+    creeperSceneTimeout(generation, function () { beginCreeperRespawn(generation); }, 3000);
+  }
+
+  function onTntPointerDown(event) {
+    if (!creeperSceneCycle.active || creeperSceneCycle.phase !== "gap" || creeperSceneCycle.tntThrown || tntThrow.active) return;
+    var cube = event.currentTarget;
+    event.preventDefault();
+    creeperSceneCycle.tntThrown = true;
+    if (creeperSceneCycle.timers.length) {
+      creeperSceneCycle.timers.forEach(function (timer) { clearTimeout(timer); });
+      creeperSceneCycle.timers = [];
+    }
+    var rect = cube.getBoundingClientRect();
+    tntThrow.overlay = buildThrownTnt();
+    tntThrow.overlay.style.left = rect.left + "px";
+    tntThrow.overlay.style.top = rect.top + "px";
+    tntThrow.overlay.style.transform = "rotateY(" + currentYaw + "deg)";
+    cube.classList.add("tnt-hidden");
+    tntThrow.active = true;
+    tntThrow.held = true;
+    tntThrow.overlay.classList.add("is-hot");
+    tntThrow.heldAt = performance.now();
+    tntThrow.lastX = event.clientX;
+    tntThrow.lastY = event.clientY;
+    tntThrow.vx = 0;
+    tntThrow.vy = 0;
+    document.addEventListener("pointermove", onTntPointerMove);
+    document.addEventListener("pointerup", onTntPointerUp, { once: true });
+    document.addEventListener("pointercancel", onTntPointerUp, { once: true });
+  }
+
+  function onTntPointerMove(event) {
+    if (!tntThrow.held || !tntThrow.overlay) return;
+    var dx = event.clientX - tntThrow.lastX;
+    var dy = event.clientY - tntThrow.lastY;
+    tntThrow.vx = dx * 0.75;
+    tntThrow.vy = dy * 0.75;
+    tntThrow.lastX = event.clientX;
+    tntThrow.lastY = event.clientY;
+    tntThrow.overlay.style.left = (event.clientX - 48) + "px";
+    tntThrow.overlay.style.top = (event.clientY - 48) + "px";
+  }
+
+  function onTntPointerUp(event) {
+    document.removeEventListener("pointermove", onTntPointerMove);
+    if (!tntThrow.held || !tntThrow.overlay) return;
+    tntThrow.held = false;
+    if (tntThrow.overlay) tntThrow.overlay.classList.remove("is-hot");
+    var dx = event.clientX - tntThrow.lastX;
+    var dy = event.clientY - tntThrow.lastY;
+    tntThrow.vx = Math.max(-24, Math.min(24, tntThrow.vx + dx * 0.45));
+    tntThrow.vy = Math.max(-24, Math.min(24, tntThrow.vy + dy * 0.45 - 5));
+    var last = performance.now();
+    function fly(now) {
+      if (!tntThrow.overlay) return;
+      var dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      var x = parseFloat(tntThrow.overlay.style.left) + tntThrow.vx * dt * 60;
+      var y = parseFloat(tntThrow.overlay.style.top) + tntThrow.vy * dt * 60;
+      tntThrow.vy += 18 * dt;
+      var maxX = Math.max(0, window.innerWidth - 96);
+      var maxY = Math.max(0, window.innerHeight - 96);
+      if (x < 0 || x > maxX) { x = Math.max(0, Math.min(maxX, x)); tntThrow.vx *= -0.72; }
+      if (y < 0 || y > maxY) { y = Math.max(0, Math.min(maxY, y)); tntThrow.vy *= -0.66; tntThrow.vx *= 0.88; }
+      tntThrow.overlay.style.left = x + "px";
+      tntThrow.overlay.style.top = y + "px";
+      tntThrow.overlay.style.transform = "rotateY(" + currentYaw + "deg) rotateZ(" + Math.max(-28, Math.min(28, tntThrow.vx * 1.6)) + "deg)";
+      if (now - tntThrow.heldAt > 1500) { explodeThrownTnt(); return; }
+      tntThrow.raf = requestAnimationFrame(fly);
+    }
+    tntThrow.raf = requestAnimationFrame(fly);
+  }
+
+  var tntCube = document.querySelector(".tnt-cube");
+  if (tntCube) tntCube.addEventListener("pointerdown", onTntPointerDown);
 
   function startIntroSequence() {
     var intro = ensureIntroLayer();
@@ -792,6 +1034,7 @@
   }
 
   document.addEventListener("click", function (event) {
+    if (tntThrow.held || tntThrow.active || creeperSceneCycle.phase === "gap") { if (event.target && event.target.closest && event.target.closest("#creeper-display")) return; }
     var intro = document.getElementById("intro");
     var target = event.target && event.target.closest ? event.target.closest("a, button, select, input") : null;
     if (!target || target.id === "creeper-display" || (intro && !intro.hidden && intro.contains(target))) return;
@@ -834,6 +1077,7 @@
   loadFiles();
   showIntro();
   loadParticleFrames().catch(function () {});
+  loadAboutStatus();
   window.requestAnimationFrame(animateCreeperYaw);
   window.addEventListener("popstate", function () {
     render();

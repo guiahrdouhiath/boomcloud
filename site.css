@@ -229,3 +229,17 @@ input.field, select.field { width: 100%; padding: 0 10px; }
 
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+
+.about-row { grid-template-columns: minmax(0, 1fr); }
+.about-row .link-info h3 { margin: 0; color: var(--muted); font-size: 12px; font-weight: 500; }
+.about-row .link-id { margin-top: 2px; color: var(--text); font-size: 13px; }
+.blast-damaged { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity 220ms ease, visibility 220ms ease; }
+.tnt-hidden { visibility: hidden !important; }
+.tnt-throw-overlay { position: fixed; z-index: 10000; width: 96px; height: 96px; pointer-events: none; transform-style: preserve-3d; perspective: 800px; image-rendering: pixelated; }
+.tnt-throw-overlay .tnt-face { left: 0; top: 0; }
+.tnt-throw-overlay.is-hot .tnt-face { filter: brightness(5) saturate(0); }
+
+.tnt-cube.tnt-installing { animation: tnt-place 240ms cubic-bezier(.2,.8,.3,1) both; }
+@keyframes tnt-place { 0% { opacity: 0; transform: translate(-50%, -50%) translateY(-24px) scale(.92); } 65% { opacity: 1; transform: translate(-50%, -50%) translateY(3px) scale(1.02); } 100% { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); } }
+
+.tnt-blast-canvas { position: fixed; z-index: 10001; width: 220px; height: 220px; pointer-events: none; image-rendering: pixelated; }
