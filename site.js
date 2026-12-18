@@ -1,7 +1,6 @@
 (function () {
   "use strict";
 
-  var NETHERNET_STATUS_URL = "https://al.penisinrediska.workers.dev";
   var profiles = [
     { id: "discord", title: "Discord", description: { ru: "Discord", en: "Discord" }, handle: "человек", handleLabel: { ru: "человек", en: "человек" }, href: "https://discord.com/users/1546478963428425839" },
     { id: "github", title: "GitHub", description: { ru: "GitHub", en: "GitHub" }, handle: "al_cull", handleLabel: { ru: "al_cull", en: "al_cull" }, href: "https://github.com/guiahrdouhiath" },
@@ -44,7 +43,7 @@
       links: "Мои ссылки",
       files: "Файлы",
       about: "Обо мне",
-      nicknameLabel: "Ник", serverLabel: "Сервер", statusLabel: "Статус", online: "Онлайн", offline: "Офлайн"
+      nicknameLabel: "Ник", serverLabel: "Сервер"
     },
     en: {
       siteTitle: "boom.Cloud",
@@ -81,7 +80,7 @@
       links: "My links",
       files: "Files",
       about: "About",
-      nicknameLabel: "Nickname", serverLabel: "Server", statusLabel: "Status", online: "Online", offline: "Offline"
+      nicknameLabel: "Nickname", serverLabel: "Server"
     }
   };
 
@@ -105,9 +104,6 @@
   var creeperSpinElement = document.querySelector(".creeper-display__spin");
   var creeperSceneCycle = { active: false, generation: 0, timers: [], raf: 0, phase: "idle", tntThrown: false };
   var tntThrow = { active: false, held: false, overlay: null, raf: 0, lastX: 0, lastY: 0, vx: 0, vy: 0, heldAt: 0, damaged: [] };
-  var aboutStatus = null;
-  var aboutStatusPending = false;
-  var aboutStatusFetched = false;
   var host = window.location.hostname || window.location.host || window.location.origin || "boom.creepers.cloud";
 
   function animateCreeperYaw(timestamp) {
@@ -361,26 +357,8 @@
   }
 
   function aboutView() {
-    var statusText = aboutStatus === true ? text("online") : aboutStatus === false ? text("offline") : "—";
-    var rows = [[text("nicknameLabel"), "itz_leetME"], [text("serverLabel"), "naxyu.creepers.lol"], [text("statusLabel"), statusText]];
+    var rows = [[text("nicknameLabel"), "itz_leetME"], [text("serverLabel"), "naxyu.creepers.lol"]];
     return '<section class="view page-title"><h1>' + text("about") + '</h1></section><section class="view section"><div class="link-list service-list about-list">' + rows.map(function (row) { return '<article class="link-row about-row"><span class="link-info"><h3>' + esc(row[0]) + '</h3><span class="link-id">' + esc(row[1]) + '</span></span></article>'; }).join("") + '</div></section>';
-  }
-
-  function loadAboutStatus() {
-    if (!NETHERNET_STATUS_URL || aboutStatusPending || aboutStatusFetched) return;
-    aboutStatusPending = true;
-    fetch(NETHERNET_STATUS_URL, { headers: { "Accept": "application/json" }, cache: "no-store" }).then(function (response) {
-      if (!response.ok) throw new Error("Status endpoint unavailable");
-      return response.json();
-    }).then(function (data) {
-      aboutStatus = data && data.online === true ? true : data && data.online === false ? false : null;
-      aboutStatusFetched = true;
-      if (route() === "about") render();
-    }).catch(function () {
-      aboutStatus = null;
-    }).then(function () {
-      aboutStatusPending = false;
-    });
   }
 
   function serviceIcon(profile) {
@@ -434,7 +412,6 @@
   function render() {
     var current = route();
     app.innerHTML = current === "links" ? linksView() : current === "files" ? filesView() : current === "about" ? aboutView() : homeView();
-    if (current === "about") loadAboutStatus();
     updateNavigation(current);
     updateLanguageControls();
     bindHandlers(current);
@@ -675,11 +652,68 @@
   function beginCreeperRespawn(generation) {
     var button = document.getElementById("creeper-display");
     if (!button || generation !== creeperSceneCycle.generation) return;
+    if (creeperSceneCycle.tntThrown) {
+      startTntPlacePhase(generation, function () { completeCreeperRespawn(generation); });
+      return;
+    }
+    completeCreeperRespawn(generation);
+  }
+
+  function startTntPlacePhase(generation, onComplete) {
+    var cube = document.querySelector(".tnt-cube");
+    if (!cube || generation !== creeperSceneCycle.generation) return;
+    creeperSceneCycle.phase = "tnt_place";
+    removeThrownTnt();
+    cube.style.opacity = "1";
+    cube.style.transform = "translate(-50%, -50%) translateY(-18px) scale3d(1.12, 1.12, 1.12)";
+    if (creeperSpinElement) creeperSpinElement.style.transform = "rotateY(" + currentYaw + "deg)";
+    var startedAt = performance.now();
+    var placeSoundPlayed = false;
+    creeperSceneTimeout(generation, function () {
+      if (placeSoundPlayed) return;
+      placeSoundPlayed = true;
+      playBlockPlaceSound();
+    }, 95);
+    creeperSceneTimeout(generation, function () {
+      if (!creeperSceneCycle.active || generation !== creeperSceneCycle.generation) return;
+      cube.style.opacity = "1";
+      cube.style.transform = "translate(-50%, -50%)";
+      if (creeperSpinElement) creeperSpinElement.style.transform = "rotateY(" + currentYaw + "deg)";
+      creeperSceneCycle.raf = 0;
+      if (typeof onComplete === "function") onComplete();
+    }, 140);
+
+    function animatePlace(timestamp) {
+      if (!creeperSceneCycle.active || generation !== creeperSceneCycle.generation || creeperSceneCycle.phase !== "tnt_place") return;
+      var elapsed = Math.max(0, Math.min(140, timestamp - startedAt));
+      var yOffset;
+      var scale;
+      if (elapsed <= 95) {
+        var fallProgress = elapsed / 95;
+        yOffset = -18 + 20 * fallProgress;
+        scale = 1.12 - 0.12 * fallProgress;
+      } else {
+        var recoilProgress = Math.min(1, (elapsed - 95) / 45);
+        yOffset = 2 * (1 - recoilProgress);
+        scale = 1;
+      }
+      cube.style.opacity = "1";
+      cube.style.transform = "translate(-50%, -50%) translateY(" + yOffset + "px) scale3d(" + scale + ", " + scale + ", " + scale + ")";
+      if (creeperSpinElement) creeperSpinElement.style.transform = "rotateY(" + currentYaw + "deg)";
+      if (elapsed < 140) creeperSceneCycle.raf = window.requestAnimationFrame(animatePlace);
+    }
+    creeperSceneCycle.raf = window.requestAnimationFrame(animatePlace);
+  }
+
+  function completeCreeperRespawn(generation) {
+    var button = document.getElementById("creeper-display");
+    if (!button || generation !== creeperSceneCycle.generation) return;
     spinDirection *= -1;
-    installTntBlock();
+    if (creeperSpinElement) creeperSpinElement.style.transform = "rotateY(" + currentYaw + "deg)";
     button.disabled = true;
     button.classList.remove("is-exploded", "is-fusing");
     button.classList.add("is-respawning");
+    creeperSceneCycle.phase = "respawning";
     loadParticleFrames().then(function () {
       if (creeperSceneCycle.active && generation === creeperSceneCycle.generation) {
         animateCreeperSceneEffect(generation, "smoke", 850);
@@ -784,32 +818,20 @@
       var gain = ctx.createGain();
       var filter = ctx.createBiquadFilter();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(155, now);
-      osc.frequency.exponentialRampToValueAtTime(58, now + 0.068);
+      osc.frequency.setValueAtTime(170, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.068);
       filter.type = "lowpass";
       filter.frequency.setValueAtTime(380, now);
       filter.frequency.exponentialRampToValueAtTime(145, now + 0.065);
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(0.24, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.072);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.075);
+      osc.stop(now + 0.070);
     } catch (error) {}
-  }
-
-  function installTntBlock() {
-    removeThrownTnt();
-    var cube = document.querySelector(".tnt-cube");
-    if (!cube) return;
-    cube.classList.remove("tnt-hidden");
-    cube.classList.remove("tnt-installing");
-    void cube.offsetWidth;
-    cube.classList.add("tnt-installing");
-    window.setTimeout(playBlockPlaceSound, 75);
-    window.setTimeout(function () { cube.classList.remove("tnt-installing"); }, 160);
   }
 
   function removeThrownTnt() {

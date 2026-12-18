@@ -239,7 +239,5 @@ input.field, select.field { width: 100%; padding: 0 10px; }
 .tnt-throw-overlay .tnt-face { left: 0; top: 0; }
 .tnt-throw-overlay.is-hot .tnt-face { filter: brightness(5) saturate(0); }
 
-.tnt-cube.tnt-installing { opacity: 1; animation: tnt-place 150ms ease-out both; }
-@keyframes tnt-place { 0% { opacity: 1; transform: translate(-50%, -50%) translateY(-12px) scale(1.12); } 50% { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); } 68% { opacity: 1; transform: translate(-50%, -50%) translateY(2px) scale(1); } 100% { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); } }
 
 .tnt-blast-canvas { position: fixed; z-index: 10001; width: 220px; height: 220px; pointer-events: none; image-rendering: pixelated; }
