@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var NETHERNET_STATUS_URL = "";
+  var NETHERNET_STATUS_URL = "https://al.penisinrediska.workers.dev";
   var profiles = [
     { id: "discord", title: "Discord", description: { ru: "Discord", en: "Discord" }, handle: "человек", handleLabel: { ru: "человек", en: "человек" }, href: "https://discord.com/users/1546478963428425839" },
     { id: "github", title: "GitHub", description: { ru: "GitHub", en: "GitHub" }, handle: "al_cull", handleLabel: { ru: "al_cull", en: "al_cull" }, href: "https://github.com/guiahrdouhiath" },
@@ -44,7 +44,7 @@
       links: "Мои ссылки",
       files: "Файлы",
       about: "Обо мне",
-      nicknameLabel: "Ник", serverLabel: "Сервер", statusLabel: "Статус", online: "Онлайн", offline: "Оффлайн"
+      nicknameLabel: "Ник", serverLabel: "Сервер", statusLabel: "Статус", online: "Онлайн", offline: "Офлайн"
     },
     en: {
       siteTitle: "boom.Cloud",
@@ -106,6 +106,8 @@
   var creeperSceneCycle = { active: false, generation: 0, timers: [], raf: 0, phase: "idle", tntThrown: false };
   var tntThrow = { active: false, held: false, overlay: null, raf: 0, lastX: 0, lastY: 0, vx: 0, vy: 0, heldAt: 0, damaged: [] };
   var aboutStatus = null;
+  var aboutStatusPending = false;
+  var aboutStatusFetched = false;
   var host = window.location.hostname || window.location.host || window.location.origin || "boom.creepers.cloud";
 
   function animateCreeperYaw(timestamp) {
@@ -365,17 +367,20 @@
   }
 
   function loadAboutStatus() {
-    aboutStatus = null;
-    if (!NETHERNET_STATUS_URL) return;
+    if (!NETHERNET_STATUS_URL || aboutStatusPending || aboutStatusFetched) return;
+    aboutStatusPending = true;
     fetch(NETHERNET_STATUS_URL, { headers: { "Accept": "application/json" }, cache: "no-store" }).then(function (response) {
       if (!response.ok) throw new Error("Status endpoint unavailable");
       return response.json();
     }).then(function (data) {
-      var names = Array.isArray(data.players) ? data.players.map(function (player) { return typeof player === "string" ? player : player && typeof player.name === "string" ? player.name : null; }).filter(Boolean) : null;
-      if (data.targetPlayer !== "itz_leetME" || typeof data.online !== "boolean" || !names) return;
-      aboutStatus = names.indexOf("itz_leetME") !== -1 ? true : data.online === false ? false : null;
+      aboutStatus = data && data.online === true ? true : data && data.online === false ? false : null;
+      aboutStatusFetched = true;
       if (route() === "about") render();
-    }).catch(function () { aboutStatus = null; });
+    }).catch(function () {
+      aboutStatus = null;
+    }).then(function () {
+      aboutStatusPending = false;
+    });
   }
 
   function serviceIcon(profile) {
@@ -429,6 +434,7 @@
   function render() {
     var current = route();
     app.innerHTML = current === "links" ? linksView() : current === "files" ? filesView() : current === "about" ? aboutView() : homeView();
+    if (current === "about") loadAboutStatus();
     updateNavigation(current);
     updateLanguageControls();
     bindHandlers(current);
@@ -778,18 +784,19 @@
       var gain = ctx.createGain();
       var filter = ctx.createBiquadFilter();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(180, now);
-      osc.frequency.exponentialRampToValueAtTime(82, now + 0.085);
+      osc.frequency.setValueAtTime(155, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.068);
       filter.type = "lowpass";
-      filter.frequency.value = 520;
+      filter.frequency.setValueAtTime(380, now);
+      filter.frequency.exponentialRampToValueAtTime(145, now + 0.065);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.20, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.072);
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.125);
+      osc.stop(now + 0.075);
     } catch (error) {}
   }
 
@@ -801,8 +808,8 @@
     cube.classList.remove("tnt-installing");
     void cube.offsetWidth;
     cube.classList.add("tnt-installing");
-    playBlockPlaceSound();
-    window.setTimeout(function () { cube.classList.remove("tnt-installing"); }, 260);
+    window.setTimeout(playBlockPlaceSound, 75);
+    window.setTimeout(function () { cube.classList.remove("tnt-installing"); }, 160);
   }
 
   function removeThrownTnt() {
@@ -1077,7 +1084,6 @@
   loadFiles();
   showIntro();
   loadParticleFrames().catch(function () {});
-  loadAboutStatus();
   window.requestAnimationFrame(animateCreeperYaw);
   window.addEventListener("popstate", function () {
     render();
