@@ -419,7 +419,8 @@ html[data-theme="frutiger-aero"] .aero-bubbles-photo {
   html[data-theme="frutiger-aero"] .aero-water-photo,
   html[data-theme="frutiger-aero"] .aero-bubbles-photo { animation: none; }
 }
-html[data-theme="frutiger-aero"] .aero-credits[hidden] {
+html[data-theme="minecraft"] .aero-credits { display: none; }
+html[data-theme="frutiger-aero"] .aero-credits {
   display: inline-flex;
   align-items: center;
   min-height: 22px;
@@ -434,7 +435,7 @@ html[data-theme="frutiger-aero"] .aero-credits[hidden] {
 }
 @media (max-width: 430px) {
   html[data-theme="frutiger-aero"] .footer { flex-wrap: wrap; }
-  html[data-theme="frutiger-aero"] .aero-credits[hidden] {
+  html[data-theme="frutiger-aero"] .aero-credits {
     order: 3;
     flex: 1 0 100%;
     justify-content: center;
