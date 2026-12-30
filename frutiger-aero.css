@@ -51,8 +51,8 @@ html[data-theme="frutiger-aero"] {
   --green-light: #258a70;
   --green-dark: #278d76;
   --text: #123b59;
-  --muted: #416780;
-  --quiet: #5c7f95;
+  --muted: #355970;
+  --quiet: #45677b;
 }
 
 html[data-theme="frutiger-aero"],
@@ -125,7 +125,7 @@ html[data-theme="frutiger-aero"] .nav a {
   padding: 9px 11px;
   border: 1px solid transparent;
   border-radius: 999px;
-  color: #416b83;
+  color: #355c73;
   font-size: 12px;
   transition: color 150ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
@@ -136,10 +136,10 @@ html[data-theme="frutiger-aero"] .nav a.active {
   color: #125477;
   box-shadow: 0 3px 10px rgba(47,133,163,.12), inset 0 1px 0 #fff;
 }
-html[data-theme="frutiger-aero"] .language button { color: #53778c; }
+html[data-theme="frutiger-aero"] .language button { color: #456a7f; }
 html[data-theme="frutiger-aero"] .language button:hover,
 html[data-theme="frutiger-aero"] .language button.active { color: #095d82; }
-html[data-theme="frutiger-aero"] .language-separator { color: #75a9bc; }
+html[data-theme="frutiger-aero"] .language-separator { color: #548a9e; }
 html[data-theme="frutiger-aero"] .theme-toggle {
   min-height: 31px;
   padding: 0 9px;
@@ -175,6 +175,7 @@ html[data-theme="frutiger-aero"] .home-grid { padding: 22px 24px; }
 html[data-theme="frutiger-aero"] .page-title { padding: 22px 24px; }
 html[data-theme="frutiger-aero"] .toolbar { padding: 14px; }
 html[data-theme="frutiger-aero"] .file-list { padding: 8px 18px; }
+html[data-theme="frutiger-aero"] .home-grid .summary-row { color: #355970; }
 html[data-theme="frutiger-aero"] .eyebrow,
 html[data-theme="frutiger-aero"] .lead,
 html[data-theme="frutiger-aero"] .page-title p { color: var(--muted); }
@@ -196,13 +197,13 @@ html[data-theme="frutiger-aero"] a.link-row:hover {
 }
 html[data-theme="frutiger-aero"] .link-row h3 { color: #174a68; }
 html[data-theme="frutiger-aero"] .link-info p,
-html[data-theme="frutiger-aero"] .about-row .link-info h3 { color: #527389; }
+html[data-theme="frutiger-aero"] .about-row .link-info h3 { color: #355970; }
 html[data-theme="frutiger-aero"] .service-label,
 html[data-theme="frutiger-aero"] .arrow,
 html[data-theme="frutiger-aero"] .download-icon { color: #248b72; }
 html[data-theme="frutiger-aero"] .service-icon-wrap { color: #258c79; }
 html[data-theme="frutiger-aero"] .link-id,
-html[data-theme="frutiger-aero"] .smp-address { color: #5a7c90; }
+html[data-theme="frutiger-aero"] .smp-address { color: #426478; }
 html[data-theme="frutiger-aero"] .button,
 html[data-theme="frutiger-aero"] .copy-icon {
   border: 1px solid rgba(255,255,255,.9);
@@ -231,17 +232,17 @@ html[data-theme="frutiger-aero"] .field {
   box-shadow: inset 0 2px 4px rgba(35,105,134,.06), 0 2px 5px rgba(48,130,159,.05);
 }
 html[data-theme="frutiger-aero"] .field:focus-within { border-color: #3aa9a1; }
-html[data-theme="frutiger-aero"] .results { color: #577d90; }
+html[data-theme="frutiger-aero"] .results { color: #3d5f73; }
 html[data-theme="frutiger-aero"] .file-row + .file-row { border-top: 1px solid rgba(58,139,176,.15); }
 html[data-theme="frutiger-aero"] .file-type {
   border-color: rgba(58,139,176,.24);
   border-radius: 999px;
   background: rgba(255,255,255,.64);
-  color: #527389;
+  color: #355970;
 }
 html[data-theme="frutiger-aero"] .footer {
   border-top-color: rgba(255,255,255,.78);
-  color: #54798d;
+  color: #3d5f73;
 }
 html[data-theme="frutiger-aero"] .toast {
   border-color: rgba(255,255,255,.9);
