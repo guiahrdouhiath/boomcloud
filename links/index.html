@@ -15,11 +15,12 @@
   <meta name="twitter:description" content="Ссылки на соцсети и т.д. / Socials, etc.">
   <meta name="twitter:image" content="https://boom.creepers.cloud/logo.png">
   <title>boom.Cloud</title>
+  <link rel="icon" type="image/png" href="/logo.png">
   <script>try { var savedPath = sessionStorage.getItem("boom_redirect_path"); if (savedPath) { sessionStorage.removeItem("boom_redirect_path"); var normalizedPath = savedPath.length > 1 && savedPath.charAt(savedPath.length - 1) === "/" ? savedPath.slice(0, -1) : savedPath; if (["/home", "/links", "/files", "/about"].indexOf(normalizedPath) !== -1) history.replaceState(null, "", normalizedPath === "/home" ? "/" : normalizedPath); } } catch (error) {}</script>
   <script>try { var savedTheme = localStorage.getItem("cloud_theme"); if (savedTheme === "frutiger-aero") { document.documentElement.setAttribute("data-theme", savedTheme); var themeColor = document.querySelector('meta[name="theme-color"]'); if (themeColor) themeColor.setAttribute("content", "#91d7f3"); } } catch (error) {}</script>
   <script>try { if (localStorage.getItem("boom_intro_clean") === "1") document.documentElement.classList.add("intro-seen"); } catch (error) {}</script>
   <link rel="stylesheet" href="/site.css?v=14">
-  <link rel="stylesheet" href="/frutiger-aero.css?v=2">
+  <link rel="stylesheet" href="/frutiger-aero.css?v=3">
   <script defer src="/site.js?v=13"></script>
 </head>
 <body>
@@ -47,8 +48,10 @@
       </div>
     </header>
     <main id="app" aria-live="polite"></main>
-    <footer class="footer"><span>boom.Cloud</span><span class="footer-host" id="footer-host"></span></footer>
+    <footer class="footer"><span>boom.Cloud</span><span class="footer-host" id="footer-host"></span><a class="aero-credits" href="https://github.com/guiahrdouhiath/boomcloud/blob/main/ASSET_CREDITS.md" target="_blank" rel="noopener noreferrer" aria-label="Фото и лицензии / Photo credits" hidden>Фотоисточники / Photo credits</a></footer>
     <section class="creeper-display" aria-label="Вращающийся крипер на блоке TNT">
+      <img class="aero-water-photo" src="/assets/frutiger-aero/aero-water-reflection.webp" width="1920" height="1280" loading="lazy" decoding="async" alt="" aria-hidden="true">
+      <img class="aero-bubbles-photo" src="/assets/frutiger-aero/aero-underwater-bubbles.webp" width="1800" height="1350" loading="lazy" decoding="async" alt="" aria-hidden="true">
       <button class="creeper-display__button" id="creeper-display" type="button" aria-label="Кликните, чтобы услышать шипение крипера">
         <span class="creeper-display__tilt">
           <span class="creeper-display__spin">
