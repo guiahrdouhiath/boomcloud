@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="minecraft">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,9 +16,11 @@
   <meta name="twitter:image" content="https://boom.creepers.cloud/logo.png">
   <title>boom.Cloud</title>
   <script>try { var savedPath = sessionStorage.getItem("boom_redirect_path"); if (savedPath) { sessionStorage.removeItem("boom_redirect_path"); var normalizedPath = savedPath.length > 1 && savedPath.charAt(savedPath.length - 1) === "/" ? savedPath.slice(0, -1) : savedPath; if (["/home", "/links", "/files", "/about"].indexOf(normalizedPath) !== -1) history.replaceState(null, "", normalizedPath === "/home" ? "/" : normalizedPath); } } catch (error) {}</script>
+  <script>try { var savedTheme = localStorage.getItem("cloud_theme"); if (savedTheme === "frutiger-aero") { document.documentElement.setAttribute("data-theme", savedTheme); var themeColor = document.querySelector('meta[name="theme-color"]'); if (themeColor) themeColor.setAttribute("content", "#91d7f3"); } } catch (error) {}</script>
   <script>try { if (localStorage.getItem("boom_intro_clean") === "1") document.documentElement.classList.add("intro-seen"); } catch (error) {}</script>
-  <link rel="stylesheet" href="/site.css?v=12">
-  <script defer src="/site.js?v=12"></script>
+  <link rel="stylesheet" href="/site.css?v=13">
+  <link rel="stylesheet" href="/frutiger-aero.css?v=1">
+  <script defer src="/site.js?v=13"></script>
 </head>
 <body>
   <div id="intro" class="intro">
@@ -35,8 +37,13 @@
         <a href="/files" data-route="files" data-i18n="files">Файлы</a>
         <a href="/about" data-route="about" data-i18n="about">Обо мне</a>
       </nav>
-      <div class="language" aria-label="Language">
-        <button type="button" data-language="ru" aria-pressed="true">RU</button><span class="language-separator">/</span><button type="button" data-language="en" aria-pressed="false">EN</button>
+      <div class="topbar-controls">
+        <div class="language" aria-label="Language">
+          <button type="button" data-language="ru" aria-pressed="true">RU</button><span class="language-separator">/</span><button type="button" data-language="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Переключить тему">
+          <span class="theme-toggle__icon" aria-hidden="true">◐</span><span class="theme-toggle__label">Minecraft</span>
+        </button>
       </div>
     </header>
     <main id="app" aria-live="polite"></main>
@@ -77,5 +84,6 @@
     </section>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="theme-transition" class="theme-transition" aria-hidden="true"></div>
 </body>
 </html>

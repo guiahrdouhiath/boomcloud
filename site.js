@@ -43,7 +43,10 @@
       links: "Мои ссылки",
       files: "Файлы",
       about: "Обо мне",
-      nicknameLabel: "Ник", serverLabel: "Сервер"
+      nicknameLabel: "Ник", serverLabel: "Сервер",
+      themeMinecraft: "Minecraft Original", themeAero: "Frutiger Aero",
+      themeMinecraftShort: "Minecraft", themeAeroShort: "Aero",
+      switchTheme: "Текущая тема — {theme}. Переключить на {nextTheme}"
     },
     en: {
       siteTitle: "boom.Cloud",
@@ -80,12 +83,16 @@
       links: "My links",
       files: "Files",
       about: "About",
-      nicknameLabel: "Nickname", serverLabel: "Server"
+      nicknameLabel: "Nickname", serverLabel: "Server",
+      themeMinecraft: "Minecraft Original", themeAero: "Frutiger Aero",
+      themeMinecraftShort: "Minecraft", themeAeroShort: "Aero",
+      switchTheme: "Current theme: {theme}. Switch to {nextTheme}"
     }
   };
 
   var state = {
     language: readLanguage(),
+    theme: readTheme(),
     files: null,
     query: "",
     extension: "all"
@@ -125,6 +132,14 @@
       return stored === "en" ? "en" : "ru";
     } catch (error) {
       return "ru";
+    }
+  }
+
+  function readTheme() {
+    try {
+      return window.localStorage.getItem("cloud_theme") === "frutiger-aero" ? "frutiger-aero" : "minecraft";
+    } catch (error) {
+      return "minecraft";
     }
   }
 
@@ -187,6 +202,70 @@
       button.classList.toggle("active", active);
       if (active) button.setAttribute("aria-pressed", "true");
       else button.setAttribute("aria-pressed", "false");
+    });
+    updateThemeControl();
+  }
+
+  function updateThemeControl() {
+    var button = document.getElementById("theme-toggle");
+    var label = button && button.querySelector(".theme-toggle__label");
+    if (!button || !label) return;
+    var isAero = state.theme === "frutiger-aero";
+    var currentName = text(isAero ? "themeAero" : "themeMinecraft");
+    var nextName = text(isAero ? "themeMinecraft" : "themeAero");
+    label.textContent = text(isAero ? "themeAeroShort" : "themeMinecraftShort");
+    button.setAttribute("aria-pressed", isAero ? "true" : "false");
+    button.setAttribute("aria-label", text("switchTheme", { theme: currentName, nextTheme: nextName }));
+    button.title = currentName;
+    document.documentElement.setAttribute("data-theme", state.theme);
+    var themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute("content", isAero ? "#91d7f3" : "#111411");
+  }
+
+  var themeTransitionBusy = false;
+
+  function waitForThemeFade(overlay) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var durationText = window.getComputedStyle(overlay).transitionDuration.split(",")[0].trim();
+      var duration = parseFloat(durationText) || 0;
+      if (durationText.indexOf("ms") === -1) duration *= 1000;
+      var fallback;
+      function finish(event) {
+        if (event && (event.target !== overlay || event.propertyName !== "opacity")) return;
+        if (done) return;
+        done = true;
+        window.clearTimeout(fallback);
+        overlay.removeEventListener("transitionend", finish);
+        resolve();
+      }
+      overlay.addEventListener("transitionend", finish);
+      fallback = window.setTimeout(finish, duration + 120);
+    });
+  }
+
+  function transitionTheme() {
+    if (themeTransitionBusy) return;
+    var button = document.getElementById("theme-toggle");
+    var overlay = document.getElementById("theme-transition");
+    if (!button || !overlay) return;
+    themeTransitionBusy = true;
+    button.disabled = true;
+    var nextTheme = state.theme === "frutiger-aero" ? "minecraft" : "frutiger-aero";
+    window.requestAnimationFrame(function () { overlay.classList.add("is-visible"); });
+    waitForThemeFade(overlay).then(function () {
+      state.theme = nextTheme;
+      try { window.localStorage.setItem("cloud_theme", nextTheme); } catch (error) {}
+      updateThemeControl();
+      return new Promise(function (resolve) {
+        window.requestAnimationFrame(function () { window.requestAnimationFrame(resolve); });
+      });
+    }).then(function () {
+      overlay.classList.remove("is-visible");
+      return waitForThemeFade(overlay);
+    }).then(function () {
+      themeTransitionBusy = false;
+      button.disabled = false;
     });
   }
 
@@ -1101,6 +1180,8 @@
   });
 
   initLogo();
+  var themeToggle = document.getElementById("theme-toggle");
+  if (themeToggle) themeToggle.addEventListener("click", transitionTheme);
   setHost();
   render();
   loadFiles();
